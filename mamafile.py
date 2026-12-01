@@ -34,7 +34,7 @@ class libffmpeg(mama.BuildTarget):
                 # The script finds vcvars64.bat and MSYS2 bash itself, so libffmpeg stays
                 # buildable outside mama. windows is decode only, hence --lgpl.
                 self.run(f'"{sys.executable}" ./tools/ffmpeg_build.py --platform windows'
-                         f' --prefix "{self.build_dir()}" --lgpl', src_dir=True)
+                         f' --prefix "{self.build_dir()}" --lgpl --jobs {self.config.jobs}', src_dir=True)
         elif self.linux:
             if not os.path.exists(self.build_dir('lib/libavcodec.a')):
                 # Build x264/x265/FFmpeg with the SAME compiler and C++ runtime as the rest
@@ -45,14 +45,14 @@ class libffmpeg(mama.BuildTarget):
                 lgpl = ' --lgpl' if 'lgpl' in self.args else ''
                 self.run(f'"{sys.executable}" ./tools/ffmpeg_build.py --platform linux'
                          f' --prefix "{self.build_dir()}" --cc "{cc}" --cxx "{cxx}"'
-                         f' --stdlib "{stdlib}"{lgpl}', src_dir=True)
+                         f' --stdlib "{stdlib}"{lgpl} --jobs {self.config.jobs}', src_dir=True)
         elif self.macos:
             if not os.path.exists(self.build_dir('lib/libavcodec.a')):
                 # macOS is decode only, hence --lgpl
                 cc, cxx, _ = self.config.get_preferred_compiler_paths()
                 self.run(f'"{sys.executable}" ./tools/ffmpeg_build.py --platform macos --arch {self.config.arch}'
-                         f' --prefix "{self.build_dir()}" --cc "{cc}" --cxx "{cxx}" --stdlib libc++ --lgpl',
-                         src_dir=True)
+                         f' --prefix "{self.build_dir()}" --cc "{cc}" --cxx "{cxx}" --stdlib libc++ --lgpl'
+                         f' --jobs {self.config.jobs}', src_dir=True)
         elif self.oclea:
             if not os.path.exists(self.build_dir('lib/libavcodec.a')):
                 # The SDK FFmpeg 5 has no libx264, so the CV25 thermal camera links this one statically

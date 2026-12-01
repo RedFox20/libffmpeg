@@ -345,7 +345,8 @@ def main():
     p.add_argument('--sysroot', help='oclea: the target sysroot of the SDK')
     p.add_argument('--vcvars', help='windows: vcvars64.bat; found through vswhere when omitted')
     p.add_argument('--msys', help='windows: MSYS2 bash.exe; searched when omitted')
-    p.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
+    p.add_argument('--jobs', type=int, default=int(os.environ.get('MAMA_JOBS') or os.cpu_count() or 4),
+                   help='make jobs (default %(default)s: MAMA_JOBS, which buildjobs exports, else the CPU count)')
     args = p.parse_args()
 
     prefix = Path(args.prefix).resolve()

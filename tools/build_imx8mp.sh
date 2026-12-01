@@ -63,7 +63,7 @@ pushd FFmpeg-imx8mp
 
     # Build and install
     logStatus "Starting build..."
-    make -j$(nproc) || { logError "BUILD FAILED"; exit 1; }
+    make -j"${MAMA_JOBS:-$(nproc)}" || { logError "BUILD FAILED"; exit 1; }
 
     logStatus "Installing to ${DST} ..."
     make install
